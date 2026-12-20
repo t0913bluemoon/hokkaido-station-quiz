@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<link rel="icon" href="data:," />
+<title>難読駅名クイズ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div class="wrap">
+<header class="masthead">
+<div class="rule">HOKKAIDO STATION QUIZ</div>
+<h1 class="title">難読駅名クイズ</h1>
+</header>
+
+<!-- ============ START ============ -->
+<section id="screen-start" class="screen active">
+<div class="ticket">
+<div class="ticket-head"><span>乗車券 ・ QUIZ TICKET</span><span class="no" id="ticket-no">No. 0037</span></div>
+<div class="ticket-body">
+<p class="intro">北海道の駅名、読めますか？<br />
+今ある駅だけじゃなく、<b>もう無くなった廃止駅</b>も含めて出題します。「長万部」「標茶」「新冠」「増毛」… 地名の読みは旅の第一関門。腕試しにどうぞ。</p>
+
+<div class="pool-counts" aria-label="出題プールの内訳">
+<div class="pc"><div class="num" id="count-total">–</div><div class="lab">全 駅</div></div>
+<div class="pc"><div class="num" id="count-alive">–</div><div class="lab">現 存</div></div>
+<div class="pc abolished"><div class="num" id="count-gone">–</div><div class="lab">廃 止</div></div>
+</div>
+
+<button class="mode-btn" id="btn-all" type="button">
+<span class="m-name">全駅クイズ <span class="tag">15問</span></span>
+<span class="m-desc">現存駅と廃止駅、ぜんぶの中からランダムに15問。まずはここから、北海道一周気分で。</span>
+<span class="m-best none" id="best-all">最高記録： まだ記録がありません</span>
+</button>
+
+<button class="mode-btn abolished" id="btn-abolished" type="button">
+<span class="m-name">廃止駅クイズ <span class="tag">10問</span></span>
+<span class="m-desc">もう列車は来ない駅だけの10問。日高本線・留萌本線・札沼線・天北線… 答え合わせで廃止年も出ます。</span>
+<span class="m-best none" id="best-abolished">最高記録： まだ記録がありません</span>
+</button>
+
+<button class="mode-btn challenge" id="btn-challenge" type="button">
+<span class="m-name">難読チャレンジ <span class="tag">10問</span></span>
+<span class="m-desc">読み間違えやすい駅だけを集めた集中特訓。長万部・節婦・絵笛・晩生内・敏音知・音威子府あたりが牙をむきます。</span>
+<span class="m-best none" id="best-challenge">最高記録： まだ記録がありません</span>
+</button>
+
+<div class="best-strip" id="best-strip" style="display:none;">
+<div class="bs-title">YOUR BEST RECORD</div>
+<div id="best-strip-body"></div>
+</div>
+
+</div>
+</div>
+<p class="foot-note">2027年3月に廃止予定の5駅（赤井川・山崎・比羅夫・栗丘・瑞穂）は、まだ現存として出題します。<br />最高記録はこのブラウザに保存されます。</p>
+</section>
+
+<!-- ============ QUIZ ============ -->
+<section id="screen-quiz" class="screen">
+<div class="ticket">
+<div class="ticket-head"><span id="quiz-mode-label">全駅クイズ</span><span class="no" id="quiz-ticket-no">No. 0001</span></div>
+<div class="ticket-body">
+<div class="back-row"><button class="back-btn" id="btn-back" type="button">← トップに戻る</button></div>
+<div class="quiz-meta">
+<span class="qcount" id="q-count">第1問 / 15問</span>
+<span class="score" id="q-score">正解 0</span>
+</div>
+<div class="progress"><i id="progress-bar"></i></div>
+
+<p class="q-label">この駅、なんて読む？</p>
+<div class="station-name" id="station-name">長万部</div>
+<p class="q-ask">正しい読み方を選んでください</p>
+
+<div class="choices" id="choices"></div>
+
+<div class="feedback" id="feedback">
+<div class="verdict" id="verdict"></div>
+<div class="answer-row">
+<div class="answer-info" id="answer-info"></div>
+<div class="stamp" id="stamp" aria-hidden="true">
+<div class="s-top" id="stamp-station">長万部</div>
+<div class="s-date" id="stamp-date">2026.12.20</div>
+<div class="s-marks">HOKKAIDO</div>
+<div class="s-log">STATION QUIZ</div>
+</div>
+</div>
+<button class="next-btn" id="btn-next" type="button">次の問題へ →</button>
+</div>
+</div>
+</div>
+</section>
+
+<!-- ============ RESULT ============ -->
+<section id="screen-result" class="screen">
+<div class="ticket">
+<div class="ticket-head"><span>結果 ・ RESULT</span><span class="no" id="result-ticket-no">No. 0001</span></div>
+<div class="ticket-body">
+<div class="result-stamp-row">
+<div class="result-stamp" aria-hidden="true">
+<div class="s-top" id="r-stamp-mode">全駅クイズ</div>
+<div class="s-date" id="r-stamp-date">2026.12.20</div>
+<div class="s-marks">HOKKAIDO</div>
+<div class="s-log">STATION QUIZ</div>
+</div>
+</div>
+<div class="result-score">
+<div class="big"><span id="r-score">0</span><small> / <span id="r-total">15</span>問</small></div>
+<div class="of" id="r-mode-name">全駅クイズ の結果</div>
+</div>
+<div class="rank">
+<div class="r-label">称 号</div>
+<div class="r-name" id="r-rank">駅名博士</div>
+</div>
+<p class="new-record" id="new-record">★ 最高記録を更新しました！</p>
+
+<div class="review">
+<h3>ふりかえり</h3>
+<div id="review-list"></div>
+</div>
+
+<div class="result-btns">
+<button class="btn-primary" id="btn-again" type="button">もう一度遊ぶ</button>
+<button class="btn-ghost" id="btn-copy" type="button">結果をコピーする</button>
+<button class="btn-ghost" id="btn-top" type="button">トップに戻る</button>
+</div>
+<p class="copy-msg" id="copy-msg" role="status"></p>
+</div>
+</div>
+</section>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

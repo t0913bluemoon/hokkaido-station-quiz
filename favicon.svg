@@ -4,7 +4,7 @@
 <rect x="-178" y="-178" width="356" height="356" rx="26" fill="#FFF9EA"/>
 <rect x="-178" y="-178" width="356" height="66" rx="26" fill="#3B2A1E"/>
 <text x="0" y="-132" text-anchor="middle" font-family="'Noto Sans CJK JP',sans-serif" font-size="40" font-weight="700" fill="#FFF9EA" letter-spacing="4">QUESTION</text>
-<text x="0" y="-18" text-anchor="middle" font-family="'Noto Sans CJK JP',sans-serif" font-size="92" font-weight="700" fill="#3B2A1E">駅名？</text>
+<text x="0" y="-18" text-anchor="middle" font-family="'Noto Sans CJK JP',sans-serif" font-size="76" font-weight="700" fill="#3B2A1E">難読駅名</text>
 <g font-family="'Noto Sans CJK JP',sans-serif" font-size="38" font-weight="700" text-anchor="middle">
 <rect x="-150" y="22" width="138" height="64" rx="16" fill="#A84A3B"/><text x="-81" y="66" fill="#ffffff">A</text>
 <rect x="12" y="22" width="138" height="64" rx="16" fill="#ffffff" stroke="#3B2A1E" stroke-width="5"/><text x="81" y="66" fill="#3B2A1E">B</text>

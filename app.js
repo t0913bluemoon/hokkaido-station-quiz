@@ -394,7 +394,8 @@ var HARD_NAMES = [
 var MODES = {
 all:       { label: "全駅クイズ",     count: 15, key: "nandoku_best_all" },
 abolished: { label: "廃止駅クイズ",   count: 10, key: "nandoku_best_abolished" },
-challenge: { label: "難読チャレンジ", count: 10, key: "nandoku_best_challenge" }
+challenge: { label: "難読チャレンジ", count: 10, key: "nandoku_best_challenge" },
+survival:  { label: "どこまで解ける？", count: 9999, key: "nandoku_best_survival" }
 };
 
 // ===== 状態 =====
@@ -463,9 +464,9 @@ Object.keys(MODES).forEach(function (m) {
 var best = getBest(MODES[m].key);
 var el = document.getElementById("best-" + m);
 if (best) {
-el.textContent = "最高記録： " + best.score + " / " + best.total + "問（" + best.rank + "）";
+el.textContent = m === "survival" ? "最高記録： " + best.score + "問連続（" + best.rank + "）" : "最高記録： " + best.score + " / " + best.total + "問（" + best.rank + "）";
 el.classList.remove("none");
-lines.push(MODES[m].label + "： <b>" + best.score + " / " + best.total + "問</b>　" + best.rank + "（" + best.date + "）");
+lines.push(MODES[m].label + "： <b>" + (m === "survival" ? best.score + "問連続" : best.score + " / " + best.total + "問") + "</b>　" + best.rank + "（" + best.date + "）");
 } else {
 el.textContent = "最高記録： まだ記録がありません";
 el.classList.add("none");
@@ -799,44 +800,24 @@ return Object.keys(byReading)
 }
 
 function makeDistractors(q) {
-var used = {};
-used[q.reading] = true;
+var used = {}; used[q.reading] = true;
 var result = [];
 var pool = generateMisreadings(q.reading);
 var realList = similarRealReadings(q.reading);
-
-if (state.mode === "challenge") {
-// 難読チャレンジ: 1か所だけ違う誤読を3つ並べて強めに
-result = result.concat(pickMisreadings(pool, 3, used));
-} else {
-// 全駅／廃止駅: 誤読2つ＋長さや頭の音が近い実在の読み1つ
-result = result.concat(pickMisreadings(pool, 2, used));
-var acceptable = realList.filter(function (c) {
-if (used[c.reading]) return false;
-if (c.edit <= 1) return true;
-if (c.edit === 2) {
-return c.prefix >= 2 || c.suffix >= 2 || c.shared >= 2 || c.charPrefix >= 2;
+// 紛らわしい誤読を1つ（難読チャレンジは2つ）
+result = result.concat(pickMisreadings(pool, state.mode === "challenge" ? 2 : 1, used));
+// 近い実在の読みを1つ
+for (var i = 0; i < realList.length && result.length < 2; i++) {
+if (!used[realList[i].reading] && realList[i].edit <= 3) { result.push(realList[i].reading); used[realList[i].reading] = true; }
 }
-return c.edit === 3 && q.reading.length >= 5 &&
-(c.prefix >= 2 || c.suffix >= 2);
-});
-if (acceptable.length) {
-// 近い順の上位から、少しだけランダムに選ぶ（毎回同じ誤答にしない）
-var top = acceptable.slice(0, 5);
-var idx = Math.floor(Math.pow(Math.random(), 1.8) * top.length);
-result.push(top[idx].reading);
-used[top[idx].reading] = true;
-}
-}
-// 足りなければ誤読→近い実在の読みの順で補う（必ず3つにする）
-if (result.length < 3) {
-result = result.concat(pickMisreadings(pool, 3 - result.length, used));
-}
-for (var i = 0; result.length < 3 && i < realList.length; i++) {
-if (!used[realList[i].reading]) {
-result.push(realList[i].reading);
-used[realList[i].reading] = true;
-}
+// 明らかに違う読みを1つ
+var far = shuffle(STATIONS.filter(function (s) {
+return !used[s.reading] && s.reading.charAt(0) !== q.reading.charAt(0) && Math.abs(s.reading.length - q.reading.length) >= 1;
+}));
+if (far.length && result.length < 3) { result.push(far[0].reading); used[far[0].reading] = true; }
+if (result.length < 3) result = result.concat(pickMisreadings(pool, 3 - result.length, used));
+for (var k = 0; result.length < 3 && k < realList.length; k++) {
+if (!used[realList[k].reading]) { result.push(realList[k].reading); used[realList[k].reading] = true; }
 }
 return result.slice(0, 3);
 }
@@ -845,7 +826,7 @@ function renderQuestion() {
 var q = state.questions[state.idx];
 var total = state.questions.length;
 state.answered = false;
-document.getElementById("q-count").textContent = "第" + (state.idx + 1) + "問 / " + total + "問";
+document.getElementById("q-count").textContent = state.mode === "survival" ? "第" + (state.idx + 1) + "問" : "第" + (state.idx + 1) + "問 / " + total + "問";
 document.getElementById("q-score").textContent = "正解 " + state.score;
 document.getElementById("progress-bar").style.width = (state.idx / total * 100) + "%";
 document.getElementById("quiz-ticket-no").textContent = "No. " + ("000" + (state.idx + 1)).slice(-4);
@@ -884,6 +865,7 @@ var q = state.questions[state.idx];
 var correct = chosen.reading === q.reading;
 if (correct) state.score++;
 state.log.push({ station: q, correct: correct });
+state.lastCorrect = correct;
 
 var buttons = document.querySelectorAll("#choices .choice");
 buttons.forEach(function (b) {
@@ -915,14 +897,14 @@ verdict.className = "verdict ng";
 info.innerHTML = "正解は <span class=\"reading\">" + q.reading + "</span> でした。" + badges;
 }
 document.getElementById("btn-next").textContent =
-state.idx + 1 >= total ? "結果を見る →" : "次の問題へ →";
+(state.mode === "survival" && !correct) || state.idx + 1 >= total ? "結果を見る →" : "次の問題へ →";
 document.getElementById("feedback").classList.add("show");
 }
 
 // ===== 結果 =====
 function showResult() {
-var total = state.questions.length;
-var rank = rankFor(state.score, total);
+var total = state.mode === "survival" ? state.log.length : state.questions.length;
+var rank = state.mode === "survival" ? (state.score >= 50 ? "駅名博士" : state.score >= 25 ? "ベテラン乗り鉄" : state.score >= 10 ? "旅人見習い" : "これからの駅めぐりさん") : rankFor(state.score, total);
 var mode = MODES[state.mode];
 
 document.getElementById("r-score").textContent = state.score;
@@ -936,9 +918,9 @@ document.getElementById("result-ticket-no").textContent =
 
 // 最高記録の保存（問題数が変わっても比べられるよう正解率で判定）
 var prev = getBest(mode.key);
-var isNew = !prev ||
+var isNew = !prev || (state.mode === "survival" ? state.score > prev.score :
 (state.score / total > prev.score / prev.total) ||
-(state.score / total === prev.score / prev.total && state.score > prev.score);
+(state.score / total === prev.score / prev.total && state.score > prev.score));
 if (isNew) {
 setBest(mode.key, { score: state.score, total: total, rank: rank, date: todayJP() });
 }
@@ -981,8 +963,10 @@ state.score + " / " + total + "問 正解！ 称号は「" + rankFor(state.score
 // ===== イベント =====
 document.getElementById("btn-all").addEventListener("click", function () { startQuiz("all"); });
 document.getElementById("btn-abolished").addEventListener("click", function () { startQuiz("abolished"); });
+document.getElementById("btn-survival").addEventListener("click", function () { startQuiz("survival"); });
 document.getElementById("btn-challenge").addEventListener("click", function () { startQuiz("challenge"); });
 document.getElementById("btn-next").addEventListener("click", function () {
+if (state.mode === "survival" && state.lastCorrect === false) { showResult(); return; }
 state.idx++;
 if (state.idx >= state.questions.length) showResult();
 else renderQuestion();

@@ -989,9 +989,13 @@ else renderQuestion();
 });
 document.getElementById("btn-again").addEventListener("click", function () { startQuiz(state.mode); });
 document.getElementById("btn-top").addEventListener("click", function () { showScreen("screen-start"); });
+var resetArmed = false;
 document.getElementById("btn-reset").addEventListener("click", function () {
-if (!window.confirm("最高記録をすべて消しますか？")) return;
+var btn = document.getElementById("btn-reset");
+if (!resetArmed) { resetArmed = true; btn.textContent = "本当に消しますか？ もう一度押して"; return; }
 Object.keys(MODES).forEach(function (m) { try { localStorage.removeItem(MODES[m].key); } catch (e) {} });
+resetArmed = false;
+btn.textContent = "最高記録をリセット";
 renderBest();
 });
 document.getElementById("btn-back").addEventListener("click", function () { showScreen("screen-start"); });

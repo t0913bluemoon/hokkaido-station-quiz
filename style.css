@@ -250,3 +250,6 @@ font-size:15px;font-weight:900;padding:12px;width:100%;box-shadow:0 3px 0 rgba(5
 .stamp.hit{animation:none;opacity:.92;transform:rotate(-9deg) scale(1);}
 *{transition:none!important;}
 }
+
+.reset-btn{margin-top:10px;padding:6px 14px;border:1px solid currentColor;border-radius:999px;background:transparent;color:inherit;font:inherit;font-size:.82rem;cursor:pointer;opacity:.75}
+.reset-btn:hover{opacity:1}

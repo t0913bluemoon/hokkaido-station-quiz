@@ -989,6 +989,11 @@ else renderQuestion();
 });
 document.getElementById("btn-again").addEventListener("click", function () { startQuiz(state.mode); });
 document.getElementById("btn-top").addEventListener("click", function () { showScreen("screen-start"); });
+document.getElementById("btn-reset").addEventListener("click", function () {
+if (!window.confirm("最高記録をすべて消しますか？")) return;
+Object.keys(MODES).forEach(function (m) { try { localStorage.removeItem(MODES[m].key); } catch (e) {} });
+renderBest();
+});
 document.getElementById("btn-back").addEventListener("click", function () { showScreen("screen-start"); });
 document.getElementById("btn-copy").addEventListener("click", function () {
 var msg = document.getElementById("copy-msg");
